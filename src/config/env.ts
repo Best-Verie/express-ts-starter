@@ -23,6 +23,9 @@ export const envSchema = z.object({
     ),
   // Number of reverse proxies in front of the app, so req.ip is the real client IP.
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
+
+  // The default matches compose.yaml. Override it in .env.
+  DATABASE_URL: z.url().default('postgres://tickets:tickets@localhost:5432/tickets'),
 })
 
 export type Env = z.infer<typeof envSchema>
