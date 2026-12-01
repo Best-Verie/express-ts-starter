@@ -20,6 +20,8 @@ export function testEnv(overrides: Record<string, string> = {}): Env {
     NODE_ENV: 'test',
     LOG_LEVEL: 'silent',
     DATABASE_URL: TEST_DATABASE_URL,
+    JWT_SECRET: 'test-only-secret-that-is-long-enough-1234567890',
+    REFRESH_COOKIE_SECURE: 'false', // Supertest talks plain HTTP
     ...overrides,
   })
 }

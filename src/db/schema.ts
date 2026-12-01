@@ -82,6 +82,32 @@ export const tickets = pgTable(
 )
 
 export type User = typeof users.$inferSelect
+/**
+ * One row per issued refresh token. Rotation: every use revokes the token and issues a new
+ * one in the same family. Presenting an already-revoked token means it was stolen and
+ * replayed, so the whole family is revoked.
+ */
+export const refreshTokens = pgTable(
+  'refresh_tokens',
+  {
+    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    familyId: varchar('family_id', { length: 36 }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('uq_refresh_tokens_token_hash').on(table.tokenHash),
+    index('ix_refresh_tokens_family_id').on(table.familyId),
+    index('ix_refresh_tokens_user_id').on(table.userId),
+  ],
+)
+
 export type NewUser = typeof users.$inferInsert
 export type Ticket = typeof tickets.$inferSelect
 export type NewTicket = typeof tickets.$inferInsert
+export type RefreshToken = typeof refreshTokens.$inferSelect

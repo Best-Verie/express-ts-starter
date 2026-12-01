@@ -48,8 +48,12 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ PORT: 'not-a-number' })).toThrow(/PORT/)
   })
 
+  it('refuses to start without JWT_SECRET', () => {
+    expect(() => loadEnv({})).toThrow(/JWT_SECRET/)
+  })
+
   it('splits CORS origins', () => {
-    expect(loadEnv({ CORS_ORIGINS: 'http://a.test, http://b.test' }).CORS_ORIGINS).toEqual([
+    expect(testEnv({ CORS_ORIGINS: 'http://a.test, http://b.test' }).CORS_ORIGINS).toEqual([
       'http://a.test',
       'http://b.test',
     ])
