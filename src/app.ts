@@ -4,6 +4,7 @@ import helmet from 'helmet'
 import type { Logger } from 'pino'
 
 import type { Env } from './config/env.js'
+import type { Database } from './db/client.js'
 import { createLogger } from './lib/logger.js'
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js'
 import { REQUEST_ID_HEADER, requestContext } from './middleware/request-context.js'
@@ -11,6 +12,7 @@ import { healthRouter } from './modules/health/health.routes.js'
 
 export type AppDeps = {
   env: Env
+  db: Database
   logger?: Logger
   /** Test hook: mount extra routes before the 404 and error handlers. */
   registerExtraRoutes?: (app: Express) => void
@@ -22,6 +24,7 @@ export type AppDeps = {
  */
 export function createApp({
   env,
+  db,
   logger = createLogger(env),
   registerExtraRoutes,
 }: AppDeps): Express {
@@ -42,7 +45,7 @@ export function createApp({
   )
   app.use(express.json({ limit: '100kb' })) // reject huge bodies early
 
-  app.use(healthRouter())
+  app.use(healthRouter(db))
   registerExtraRoutes?.(app)
 
   // Must be last: unknown routes, then every error.
