@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express, { type Express } from 'express'
 import helmet from 'helmet'
@@ -6,14 +7,17 @@ import type { Logger } from 'pino'
 import type { Env } from './config/env.js'
 import type { Database } from './db/client.js'
 import { createLogger } from './lib/logger.js'
+import { LoginRateLimiter } from './lib/rate-limit.js'
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js'
 import { REQUEST_ID_HEADER, requestContext } from './middleware/request-context.js'
+import { authRouter } from './modules/auth/auth.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
 
 export type AppDeps = {
   env: Env
   db: Database
   logger?: Logger
+  loginLimiter?: LoginRateLimiter
   /** Test hook: mount extra routes before the 404 and error handlers. */
   registerExtraRoutes?: (app: Express) => void
 }
@@ -26,6 +30,7 @@ export function createApp({
   env,
   db,
   logger = createLogger(env),
+  loginLimiter = new LoginRateLimiter(env.LOGIN_MAX_FAILURES, env.LOGIN_LOCKOUT_MINUTES * 60_000),
   registerExtraRoutes,
 }: AppDeps): Express {
   const app = express()
@@ -44,8 +49,10 @@ export function createApp({
     }),
   )
   app.use(express.json({ limit: '100kb' })) // reject huge bodies early
+  app.use(cookieParser())
 
   app.use(healthRouter(db))
+  app.use(`${env.API_PREFIX}/auth`, authRouter({ db, env, loginLimiter }))
   registerExtraRoutes?.(app)
 
   // Must be last: unknown routes, then every error.
