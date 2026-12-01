@@ -6,7 +6,7 @@ import { loadEnv } from '../src/config/env.js'
 
 describe('GET /health', () => {
   it('returns ok', async () => {
-    const app = createApp({ env: loadEnv({ NODE_ENV: 'test' }) })
+    const app = createApp({ env: loadEnv({ NODE_ENV: 'test', LOG_LEVEL: 'silent' }) })
 
     const response = await request(app).get('/health')
 
@@ -15,7 +15,7 @@ describe('GET /health', () => {
   })
 
   it('sets security headers and hides the framework', async () => {
-    const app = createApp({ env: loadEnv({ NODE_ENV: 'test' }) })
+    const app = createApp({ env: loadEnv({ NODE_ENV: 'test', LOG_LEVEL: 'silent' }) })
 
     const response = await request(app).get('/health')
 
