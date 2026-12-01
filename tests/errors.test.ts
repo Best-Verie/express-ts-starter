@@ -3,16 +3,17 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 import { createApp } from '../src/app.js'
-import { loadEnv } from '../src/config/env.js'
 import { ConflictError } from '../src/lib/errors.js'
 import { parse } from '../src/lib/validate.js'
+import { testEnv, useTestDatabase } from './helpers/test-db.js'
 
-const env = loadEnv({ NODE_ENV: 'test', LOG_LEVEL: 'silent' })
+const { db } = useTestDatabase()
 
 const payloadSchema = z.object({ title: z.string().min(3) })
 
 const app = createApp({
-  env,
+  env: testEnv(),
+  db,
   registerExtraRoutes(app) {
     app.get('/_test/conflict', () => {
       throw new ConflictError('Already exists.', { title: 'Taken.' })

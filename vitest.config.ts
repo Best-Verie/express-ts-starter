@@ -5,5 +5,8 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     environment: 'node',
     restoreMocks: true,
+    globalSetup: ['tests/global-setup.ts'],
+    // Test files share one database and truncate it between tests, so run files one at a time.
+    fileParallelism: false,
   },
 })
