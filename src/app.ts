@@ -12,6 +12,8 @@ import { errorHandler, notFoundHandler } from './middleware/error-handler.js'
 import { REQUEST_ID_HEADER, requestContext } from './middleware/request-context.js'
 import { authRouter } from './modules/auth/auth.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
+import { ticketsRouter } from './modules/tickets/tickets.routes.js'
+import { usersRouter } from './modules/users/users.routes.js'
 
 export type AppDeps = {
   env: Env
@@ -53,6 +55,8 @@ export function createApp({
 
   app.use(healthRouter(db))
   app.use(`${env.API_PREFIX}/auth`, authRouter({ db, env, loginLimiter }))
+  app.use(`${env.API_PREFIX}/tickets`, ticketsRouter({ db, env }))
+  app.use(`${env.API_PREFIX}/users`, usersRouter({ db, env }))
   registerExtraRoutes?.(app)
 
   // Must be last: unknown routes, then every error.
