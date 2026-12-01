@@ -1,0 +1,10 @@
+{
+  "name": "express-ts-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference Express + TypeScript API starter: PostgreSQL, Drizzle, JWT auth, Vitest.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}
